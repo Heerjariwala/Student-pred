@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student — Student Performance Prediction</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="noise"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">SPP</span>
+    <div class="brand-text">
+      <strong>Student</strong>
+      <small>Performance Prediction</small>
+    </div>
+  </div>
+  <nav class="topnav">
+    <button class="nav-btn active" data-view="predict">Predict</button>
+    <button class="nav-btn" data-view="records">Records</button>
+    <button class="nav-btn" data-view="insights">Insights</button>
+  </nav>
+</header>
+
+<main class="layout">
+
+  <!-- PREDICT VIEW -->
+  <section class="view" id="view-predict">
+    <div class="grid-2">
+
+      <div class="panel form-panel">
+        <div class="panel-head">
+          <span class="eyebrow">01 — Input</span>
+          <h2>Student Profile</h2>
+          <p class="sub">Enter the academic and behavioral indicators below. The engine weighs each factor to estimate a final score and risk band.</p>
+        </div>
+
+        <form id="predict-form">
+          <div class="field">
+            <label for="studentName">Student name</label>
+            <input type="text" id="studentName" placeholder="e.g. Bhavya Jariwala" required>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="attendance">Attendance rate <span class="unit">%</span></label>
+              <input type="range" id="attendance" min="0" max="100" value="85" step="1">
+              <output for="attendance" class="range-out">85%</output>
+            </div>
+
+            <div class="field">
+              <label for="studyHours">Weekly study hours</label>
+              <input type="range" id="studyHours" min="0" max="40" value="10" step="1">
+              <output for="studyHours" class="range-out">10 hrs</output>
+            </div>
+
+            <div class="field">
+              <label for="prevScore">Previous exam score</label>
+              <input type="range" id="prevScore" min="0" max="100" value="65" step="1">
+              <output for="prevScore" class="range-out">65</output>
+            </div>
+
+            <div class="field">
+              <label for="assignmentScore">Assignment completion <span class="unit">%</span></label>
+              <input type="range" id="assignmentScore" min="0" max="100" value="80" step="1">
+              <output for="assignmentScore" class="range-out">80%</output>
+            </div>
+
+            <div class="field">
+              <label for="sleepHours">Average sleep <span class="unit">hrs/night</span></label>
+              <input type="range" id="sleepHours" min="3" max="10" value="7" step="0.5">
+              <output for="sleepHours" class="range-out">7 hrs</output>
+            </div>
+
+            <div class="field">
+              <label for="extracurricular">Extracurricular hours/week</label>
+              <input type="range" id="extracurricular" min="0" max="20" value="4" step="1">
+              <output for="extracurricular" class="range-out">4 hrs</output>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="parentSupport">Parental support level</label>
+              <select id="parentSupport">
+                <option value="3">High</option>
+                <option value="2" selected>Medium</option>
+                <option value="1">Low</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="internetAccess">Internet access at home</label>
+              <select id="internetAccess">
+                <option value="1" selected>Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="tutoring">Receives tutoring</label>
+              <select id="tutoring">
+                <option value="0" selected>No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Run Prediction</button>
+            <button type="button" class="btn-ghost" id="resetForm">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-head">
+          <span class="eyebrow">02 — Output</span>
+          <h2>Predicted Outcome</h2>
+          <p class="sub">Result updates instantly when you run a prediction. Saved automatically to records.</p>
+        </div>
+
+        <div class="result-empty" id="result-empty">
+          <div class="empty-mark">—</div>
+          <p>No prediction yet. Fill the form and run the model to see results here.</p>
+        </div>
+
+        <div class="result-body hidden" id="result-body">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 200 200">
+              <circle class="ring-bg" cx="100" cy="100" r="86"></circle>
+              <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="86"></circle>
+            </svg>
+            <div class="score-center">
+              <span class="score-value" id="score-value">0</span>
+              <span class="score-label">/ 100</span>
+            </div>
+          </div>
+
+          <div class="result-meta">
+            <div class="badge" id="risk-badge">Band</div>
+            <h3 id="result-name">—</h3>
+            <p class="result-line" id="result-line">—</p>
+          </div>
+
+          <div class="factor-bars" id="factor-bars"></div>
+
+          <div class="advice" id="advice-box">
+            <h4>Recommendations</h4>
+            <ul id="advice-list"></ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RECORDS VIEW -->
+  <section class="view hidden" id="view-records">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">03 — History</span>
+        <h2>Saved Predictions</h2>
+        <p class="sub">Every prediction you run is stored locally in this browser.</p>
+      </div>
+      <div class="table-wrap">
+        <table id="records-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Predicted Score</th>
+              <th>Band</th>
+              <th>Attendance</th>
+              <th>Study Hrs</th>
+              <th>Prev Score</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="records-body"></tbody>
+        </table>
+        <p class="empty-note hidden" id="records-empty">No records yet — run a prediction to add one.</p>
+      </div>
+      <div class="form-actions">
+        <button class="btn-ghost" id="clearRecords">Clear all records</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS VIEW -->
+  <section class="view hidden" id="view-insights">
+    <div class="grid-3">
+      <div class="panel stat-panel">
+        <span class="eyebrow">Avg Predicted Score</span>
+        <strong id="stat-avg">0</strong>
+      </div>
+      <div class="panel stat-panel">
+        <span class="eyebrow">Total Records</span>
+        <strong id="stat-count">0</strong>
+      </div>
+      <div class="panel stat-panel">
+        <span class="eyebrow">At-Risk Students</span>
+        <strong id="stat-risk">0</strong>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">04 — Distribution</span>
+        <h2>Score Distribution</h2>
+        <p class="sub">Bands across all saved predictions.</p>
+      </div>
+      <div class="bands-chart" id="bands-chart">
+        <div class="band-row">
+          <span class="band-label">Excellent (85–100)</span>
+          <div class="band-track"><div class="band-fill band-excellent" id="band-excellent"></div></div>
+          <span class="band-count" id="count-excellent">0</span>
+        </div>
+        <div class="band-row">
+          <span class="band-label">Good (70–84)</span>
+          <div class="band-track"><div class="band-fill band-good" id="band-good"></div></div>
+          <span class="band-count" id="count-good">0</span>
+        </div>
+        <div class="band-row">
+          <span class="band-label">Average (50–69)</span>
+          <div class="band-track"><div class="band-fill band-average" id="band-average"></div></div>
+          <span class="band-count" id="count-average">0</span>
+        </div>
+        <div class="band-row">
+          <span class="band-label">At Risk (0–49)</span>
+          <div class="band-track"><div class="band-fill band-risk" id="band-risk"></div></div>
+          <span class="band-count" id="count-risk">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">05 — Model</span>
+        <h2>How the prediction works</h2>
+      </div>
+      <p class="sub">
+        The engine combines weighted factors derived from common educational research signals:
+        attendance and assignment completion are the strongest predictors, followed by prior performance,
+        study time, sleep, parental support, internet access, and tutoring. Each factor is normalized to a
+        0–100 scale, multiplied by its weight, and summed to produce the final predicted score, then mapped
+        to a performance band with tailored recommendations.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>EduMetric · Client-side prediction engine · Data stored only in your browser</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
